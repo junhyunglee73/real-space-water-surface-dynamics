@@ -1,12 +1,54 @@
 # A Causal Local Recording Framework for Deterministic Pattern Formation
 
-This repository contains the simulation codes used in the manuscript:
+This repository contains the simulation codes used in the manuscripts:
 
-"Deterministic Origin of Symmetry in Confined Water Surfaces: A Structural Approach Based on Causal Recording of Local Rules"
-DOI: https://doi.org/10.26434/chemrxiv.10001715/v2
+- "Deterministic Origin of Symmetry in Confined Water Surfaces: A Structural Approach Based on Causal Recording of Local Rules"  
+  DOI: https://doi.org/10.26434/chemrxiv.10001715/v2
+- "A Physically Grounded Discrete Causal Recording Formalism Based on Spatiotemporal Isolation for Surface Propagation Pattern Reconstruction"  
+  DOI: https://doi.org/10.26434/chemrxiv.10001715/v3
 
-"A Physically Grounded Discrete Causal Recording Formalism Based on Spatiotemporal Isolation for Surface Propagation Pattern Reconstruction "
-DOI: https://doi.org/10.26434/chemrxiv.10001715/v3
+## Overview
+
+This framework reconstructs deterministic surface patterns on a discrete state layer by locally recording causal force histories, rather than solving Laplacian-based continuous partial differential equations (PDEs) with global field coupling. Each site updates solely from previously registered local causal states, preserving time irreversibility, finite-speed propagation, and local dissipation.
+
+## Governing Equation
+
+The local recorded state $\Psi(\mathbf{r}, t)$ is defined by three components:
+
+$$\Psi(\mathbf{r}, t) = A(\mathbf{r}) \cdot \alpha(\tau) \cdot H(\phi)$$
+
+- **Source & Spatial Domain** $A(\mathbf{r}) = A \cdot \beta(\mathbf{r})$  
+  Local input magnitude $A$ modulated by a binary domain field $\beta(\mathbf{r}) \in \{0, 1\}$ that defines where propagation is permitted.
+- **Local Mechanical Response** $\alpha(\tau) = e^{-\gamma \tau}\cos(\omega \tau)$  
+  Damped harmonic response governed by $m\ddot{\alpha} + c\dot{\alpha} + k\alpha = 0$, evaluated over the local elapsed time $\tau = t - |\mathbf{r} - \mathbf{r}_s|/V$.
+- **Causal Horizon Gate** $H(\phi) = H\!\left(t - \frac{|\mathbf{r} - \mathbf{r}_s|}{V}\right)$  
+  Heaviside step operator acting as a causal switch at finite propagation speed $V$, separating unrecorded ($\phi < 0$) and recorded ($\phi \ge 0$) regions.
+
+When an advancing front reaches a boundary ($\beta = 0$), a regenerated source is triggered at that site (50% of the initial input magnitude in confined ripple reconstructions). The v3 formulation also explores local time-step scaling ($dt_{\text{local}} = dt_0 \cdot \beta(\mathbf{r})$) and optional distance/time external dissipation coefficients ($\lambda_1, \lambda_2$).
+
+## Visual Demos
+
+### 1. Dual-Source Superposition
+Two identical localized sources placed symmetrically along the center line (`y = cy`). Without any explicit interference rule, overlapping independent causal records produce alternating reinforcement and cancellation along the cross-sectional profile.
+
+<p align="center">
+  <img src="assets/dual_source_superposition.gif" width="600" alt="Dual-source causal record superposition" />
+</p>
+
+### 2. Confinement-Induced Symmetry (25 Sources, 5×5 Array)
+Twenty-five localized sources evolving inside a confined square domain. As expanding fronts reach the spatial boundaries and trigger local regeneration, overlapping records organize into repeating, symmetric geometric structures.
+
+<p align="center">
+  <img src="assets/confined_25source_symmetry.gif" width="600" alt="Confined 25-source symmetry formation" />
+</p>
+
+## Key Simulated Phenomena
+
+- **Interference-like overlap:** Independent damped sources reinforce or cancel locally where their recorded histories coexist (`Figure_2B`).
+- **Boundary arrest and ripple reconstruction:** A binary $\beta$-field stops front expansion abruptly, and single-source confined runs with boundary regeneration reproduce qualitative evolution seen in droplet container experiments (`Figure_3A/3B`, `Figure_S2`).
+- **Parameter-driven symmetry transitions:** Under zero damping and spatial confinement, changing local parameters ($m, k$) or domain size produces distinct symmetric patterns while preserving the core structure near the origin (`Figure_4_1`, `Figure_4_2`).
+- **Decoupled temporal scaling and dissipation:** Varying local time step $dt$ scales step counts proportionally without distorting pattern geometry (`Figure_S3`), while $\lambda_1$ and $\lambda_2$ separately control spatial amplitude decay and progression delay (`Figure_S5`).
+- **Robust temporal rhythm under randomness:** Randomized source positions and onset times break spatial symmetry while maintaining periodic local oscillation (`Figure_S4`).
 
 ## Requirements
 - Python 3.x
@@ -31,7 +73,7 @@ DOI: https://doi.org/10.26434/chemrxiv.10001715/v3
   Single localized source surface records.
 
 - `Figure_S2_Validation of spatial propagation arrest via the beta_field.py`  
-  Surface records generated from multiple localized events with randomized initiation times and positions.
+  Validation of spatial propagation arrest at the beta-field boundary.
 
 - `Figure_S3_Simulated_water_surface_center.py`  
   The emergent surface patterns under varying local time steps.
@@ -41,8 +83,6 @@ DOI: https://doi.org/10.26434/chemrxiv.10001715/v3
 
 - `Figure_S5_Surface patterns validation of the external dissipation.py`  
   Surface patterns validation of the external dissipation.
-
-
 
 ## Notes
 The scripts are provided to support transparency and reproducibility of the proposed formulation. 
